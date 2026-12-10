@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>달빛 숲마을 마피아</title>
+<title>Furfia(털 옷 입은 마피아)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -80,7 +80,7 @@ input{font:inherit;font-size:20px;padding:12px 14px;border-radius:6px;border:2px
 <meta name="claude:search" content="교실용 마피아 게임. 선생님 화면에 QR을 띄우면 학생들이 웨일북으로 입장해 비밀 역할을 받고 밤 행동과 투표를 합니다.">
 </head>
 <body>
-<div id="app"><div class="wrap center"><h1 class="big">달빛 숲마을 마피아</h1><p class="muted">불러오는 중…</p></div></div>
+<div id="app"><div class="wrap center"><h1 class="big">Furfia(털 옷 입은 마피아)</h1><p class="muted">불러오는 중…</p></div></div>
 <script src="host/mafia_net.js"></script>
 <script src="host/qrcode.min.js"></script>
 <script>
@@ -374,7 +374,7 @@ function Host(resume){
 
   function render(){
     document.body.classList.toggle('night', G.phase === 'night');
-    const top = '<div class="host-top"><h1 class="big">🌙 달빛 숲마을 마피아</h1><div class="row"><span class="tag" style="font-size:16px">방 코드 <b>' + G.code + '</b></span>' + (G.round ? '<span class="tag" style="font-size:16px">' + G.round + '일째</span>' : '') +
+    const top = '<div class="host-top"><h1 class="big">🌙 Furfia(털 옷 입은 마피아)</h1><div class="row"><span class="tag" style="font-size:16px">방 코드 <b>' + G.code + '</b></span>' + (G.round ? '<span class="tag" style="font-size:16px">' + G.round + '일째</span>' : '') +
       '<button class="tog ' + (G.settings.tts ? 'on' : '') + '" data-a="tts">🔊 음성 안내</button>' + (G.phase !== 'lobby' ? '<button class="tog ' + (showMod ? 'on' : '') + '" data-a="mod">🔒 사회자 정보</button>' : '') + '</div></div>' +
       (netErr ? '<div class="banner">⚠️ ' + esc(netErr) + '</div>' : '') +
       (location.protocol === 'file:' && !MOCK ? '<div class="banner">⚠️ 지금은 컴퓨터 파일로 열려 있어서 학생 웨일북이 이 주소로 들어올 수 없어요. 이 파일을 웹(예: GitHub Pages)에 올린 뒤 그 주소로 열어 주세요.</div>' : '');
@@ -555,7 +555,7 @@ function Client(code){
     let h = '<div class="wrap" style="max-width:560px">';
     if (status !== 'open' && st) h += '<div class="banner">📡 ' + st + '</div>';
     if (!me) {
-      h += '<div class="center" style="margin:20px 0"><div class="grove" aria-hidden="true"></div><h1 class="big">달빛 숲마을 마피아</h1><p class="muted">방 코드 ' + esc(code) + '</p></div>' + (rejected ? '<div class="banner">' + esc(rejected) + '</div>' : '') +
+      h += '<div class="center" style="margin:20px 0"><div class="grove" aria-hidden="true"></div><h1 class="big">Furfia(털 옷 입은 마피아)</h1><p class="muted">방 코드 ' + esc(code) + '</p></div>' + (rejected ? '<div class="banner">' + esc(rejected) + '</div>' : '') +
         '<form id="jf" class="card"><label class="jua" for="nm" style="font-size:20px">내 이름</label><input id="nm" maxlength="10" autocomplete="off" placeholder="예: 김민준" style="margin:8px 0 14px"><button class="pri" style="width:100%;font-size:22px">입장하기</button></form>';
     } else if (!V) {
       h += '<div class="card center" style="margin-top:20px"><p class="huge">⏳</p><h2 class="big">' + esc(me.name) + ', 들어가는 중…</h2></div>';
@@ -597,7 +597,7 @@ function Client(code){
 /* ================= 첫 화면 ================= */
 function Landing(){
   const saved = LS.get('km-host');
-  app.innerHTML = '<div class="wrap" style="max-width:640px"><div class="center" style="margin:30px 0 20px"><div class="grove" aria-hidden="true"></div><h1 class="big">달빛 숲마을 마피아</h1><p class="muted">선생님 화면에 QR을 띄우고, 학생들은 웨일북으로 들어와요.</p></div>' +
+  app.innerHTML = '<div class="wrap" style="max-width:640px"><div class="center" style="margin:30px 0 20px"><div class="grove" aria-hidden="true"></div><h1 class="big">Furfia(털 옷 입은 마피아)</h1><p class="muted">선생님 화면에 QR을 띄우고, 학생들은 웨일북으로 들어와요.</p></div>' +
     '<div class="card"><h2 style="font-size:24px">👩‍🏫 선생님</h2><p class="muted">TV·전자칠판에 연결된 컴퓨터에서 방을 만드세요.</p><div class="row"><a class="btnlink" href="host/index.html' + (MOCK ? '?mock=1' : '') + '" style="flex:1"><button class="pri" style="width:100%">🎬 선생님 화면 열기</button></a></div><p class="muted" style="font-size:14px;margin:10px 0 4px">컴퓨터가 느리거나 화면이 안 뜨면 간단한 화면으로 하세요.</p><div class="row"><button data-a="new" style="flex:1">간단한 화면으로 방 만들기</button>' + (saved && saved.players && saved.players.length ? '<button data-a="resume">이전 방 이어하기 (' + esc(saved.code) + ')</button>' : '') + '</div></div>' +
     '<form id="cf" class="card" style="margin-top:16px"><h2 style="font-size:24px">🧒 학생</h2><p class="muted">QR을 못 찍으면 방 코드를 입력하세요.</p><div class="row"><input id="cc" maxlength="5" placeholder="방 코드 5자리" style="flex:1;text-transform:uppercase;letter-spacing:3px"><button class="blue">입장</button></div></form>' +
     '<details class="card" style="margin-top:16px"><summary class="jua" style="font-size:20px;cursor:pointer">📖 게임 규칙</summary><p>달빛 숲마을에 마피아가 숨어 있어요. <b>밤</b>에는 마피아가 한 명을 지목하고, 경찰은 조사하고, 의사는 친구를 지켜요. <b>낮</b>에는 모두 토론한 뒤 투표로 마피아라고 생각하는 친구를 골라요.</p><p>마피아를 모두 찾으면 <b>시민 팀 승리</b>, 마피아 수가 나머지와 같아지면 <b>마피아 팀 승리</b>!</p><ul class="role-list">' + Object.values(ROLES).map(r => '<li><span class="role-symbol" aria-hidden="true">' + r.e + '</span><span><b>' + r.name + '</b>' + r.desc + '</span></li>').join('') + '</ul></details></div>';
