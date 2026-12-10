@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>우리 반 마피아 게임</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 /* VOICE: 교실 놀이, 밝고 또렷하게 / IDEA: 밤-낮이 바뀌는 마을 게임판 / COLOUR: 밤 남색 + 달빛 노랑 + 마피아 빨강, 낮 하늘색 */
 :root{--night:#141b3c;--night2:#222b5c;--moon:#ffd75e;--day:#e9f4ff;--day2:#ffffff;--ink:#1b1f33;--red:#e5484d;--blue:#3e63dd;--green:#2f9e66;--muted:#6b7190;--r:18px}
@@ -72,8 +72,8 @@ input{font:inherit;font-size:20px;padding:12px 14px;border-radius:14px;border:2p
 </head>
 <body>
 <div id="app"><div class="wrap center"><h1 class="big">우리 반 마피아 게임</h1><p class="muted">불러오는 중…</p></div></div>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="host/peerjs.min.js"></script>
+<script src="host/qrcode.min.js"></script>
 <script>
 {
 const app = document.getElementById('app');
