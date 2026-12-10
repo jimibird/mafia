@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연결 점검</title>
+<style>
+body{font:20px/1.5 system-ui,sans-serif;margin:0;padding:20px;background:#f4f6fb;color:#1b1f33}
+h1{font-size:30px;margin:0 0 6px}
+.row{display:flex;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:12px 16px;margin:8px 0;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.st{font-size:28px;width:36px;text-align:center}
+.name{font-weight:700;flex:1}
+.det{color:#6b7190;font-size:16px}
+#sum{margin-top:16px;font-size:22px;font-weight:700}
+</style>
+</head>
+<body>
+<h1>📡 연결 점검</h1>
+<div class="det" id="ua"></div>
+<div id="list"></div>
+<div id="sum">점검 중… (최대 15초)</div>
+<script src="host/peerjs.min.js"></script>
+<script>
+document.getElementById('ua').textContent = new Date().toLocaleString() + ' · ' + navigator.userAgent.slice(0, 90);
+const list = document.getElementById('list');
+function row(id, name){ const d=document.createElement('div'); d.className='row'; d.innerHTML='<div class="st">⏳</div><div class="name">'+name+'</div><div class="det"></div>'; list.appendChild(d); return d; }
+function set(d, ok, det){ d.querySelector('.st').textContent = ok ? '✅' : '❌'; d.querySelector('.det').textContent = det || ''; }
+const T = (ms) => new Promise(r => setTimeout(r, ms));
+function withTimeout(p, ms){ return Promise.race([p, T(ms).then(() => { throw new Error('시간 초과'); })]); }
+function wsTest(url, proto){
+  return withTimeout(new Promise((res, rej) => {
+    let ws; try { ws = proto ? new WebSocket(url, proto) : new WebSocket(url); } catch(e){ return rej(e); }
+    ws.onopen = () => { ws.close(); res('열림'); };
+    ws.onerror = () => rej(new Error('막힘'));
+  }), 8000);
+}
+function stunTest(){
+  return withTimeout(new Promise((res, rej) => {
+    const pc = new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+    const types = new Set();
+    pc.createDataChannel('x');
+    pc.onicecandidate = e => {
+      if (e.candidate) { const m = / typ (\w+)/.exec(e.candidate.candidate); if (m) types.add(m[1]); }
+      else { pc.close(); types.has('srflx') ? res('바깥 주소 확인 (' + [...types].join(',') + ')') : rej(new Error('바깥 주소 없음 (' + [...types].join(',') + ')')); }
+    };
+    pc.createOffer().then(o => pc.setLocalDescription(o));
+  }), 10000);
+}
+function peerTest(){
+  return withTimeout(new Promise((res, rej) => {
+    if (!window.Peer) return rej(new Error('PeerJS 파일 못 받음'));
+    const a = new Peer(); a.on('open', id => { a.destroy(); res('서버 연결됨'); }); a.on('error', e => rej(new Error(e.type)));
+  }), 10000);
+}
+function loopTest(){
+  return withTimeout(new Promise((res, rej) => {
+    if (!window.Peer) return rej(new Error('PeerJS 없음'));
+    const a = new Peer(), b = new Peer(); let done = false;
+    a.on('connection', c => c.on('data', d => { if (d === 'hi' && !done){ done = true; a.destroy(); b.destroy(); res('주고받기 성공'); } }));
+    a.on('open', ida => { const go = () => { const c = b.connect(ida); c.on('open', () => c.send('hi')); }; b.open ? go() : b.on('open', go); });
+    a.on('error', e => rej(new Error(e.type))); b.on('error', e => rej(new Error(e.type)));
+  }), 12000);
+}
+const tests = [
+  ['gh', 'GitHub 페이지', () => withTimeout(fetch('host/peerjs.min.js', {cache:'no-store'}).then(r => r.ok ? '받음' : Promise.reject(new Error(r.status))), 8000)],
+  ['pjs', 'PeerJS 연결 서버', peerTest],
+  ['stun', '직접 연결 준비(STUN)', stunTest],
+  ['loop', '직접 연결 시험(같은 기기)', loopTest],
+  ['ws1', '웹소켓(443)', () => wsTest('wss://ws.postman-echo.com/raw')],
+  ['mq1', '중계 서버 A (hivemq 8884)', () => wsTest('wss://broker.hivemq.com:8884/mqtt', 'mqtt')],
+  ['mq2', '중계 서버 B (emqx 8084)', () => wsTest('wss://broker.emqx.io:8084/mqtt', 'mqtt')],
+  ['mq3', '중계 서버 C (mosquitto 8081)', () => wsTest('wss://test.mosquitto.org:8081', 'mqtt')],
+  ['fb', 'Firebase', () => withTimeout(fetch('https://firebaseio.com', {mode:'no-cors', cache:'no-store'}).then(() => '열림'), 8000)],
+];
+const result = {};
+Promise.all(tests.map(([id, name, fn]) => { const d = row(id, name); return fn().then(v => { result[id] = 1; set(d, true, v); }, e => { result[id] = 0; set(d, false, e.message); }); }))
+  .then(() => { document.getElementById('sum').textContent = '점검 끝 · 코드 ' + tests.map(t => t[0] + (result[t[0]] ? '1' : '0')).join(' '); });
+</script>
+</body>
+</html>
