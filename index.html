@@ -72,7 +72,7 @@ input{font:inherit;font-size:20px;padding:12px 14px;border-radius:14px;border:2p
 </head>
 <body>
 <div id="app"><div class="wrap center"><h1 class="big">우리 반 마피아 게임</h1><p class="muted">불러오는 중…</p></div></div>
-<script src="host/peerjs.min.js"></script>
+<script src="host/mafia_net.js"></script>
 <script src="host/qrcode.min.js"></script>
 <script>
 {
@@ -113,25 +113,8 @@ function hostNet(code, h){
     setTimeout(h.ready, 0);
     return { send(cid, msg){ bc.postMessage({to:cid, msg}); } };
   }
-  if (!window.Peer) { h.error('통신 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return {send(){}} }
-  const conns = {}; let tries = 0, peer;
-  const start = () => {
-    peer = new Peer(PREFIX + code, {debug:1});
-    peer.on('open', () => { tries = 0; h.ready(); });
-    peer.on('connection', conn => {
-      conns[conn.peer] = conn;
-      conn.on('data', d => h.msg(conn.peer, d));
-      conn.on('close', () => { delete conns[conn.peer]; h.drop(conn.peer); });
-      conn.on('error', () => {});
-    });
-    peer.on('disconnected', () => { try { peer.reconnect(); } catch(e){} });
-    peer.on('error', e => {
-      if (e.type === 'unavailable-id' && tries++ < 8) { peer.destroy(); setTimeout(start, 4000); h.error('방을 다시 여는 중… (' + tries + ')', true); }
-      else if (e.type !== 'peer-unavailable') h.error('연결 오류: ' + e.type, true);
-    });
-  };
-  start();
-  return { send(cid, msg){ const c = conns[cid]; if (c && c.open) try { c.send(msg); } catch(e){} } };
+  const host = MQHost(code, {ready:h.ready, error:m => h.error(m, true), drop:h.drop, msg:h.msg});
+  return { send(cid, msg){ host.send(cid, msg); } };
 }
 function clientNet(code, h){
   if (MOCK) {
@@ -140,27 +123,7 @@ function clientNet(code, h){
     setTimeout(() => h.status('open'), 0);
     return { send(msg){ bc.postMessage({to:'host', from:cid, msg}); } };
   }
-  if (!window.Peer) { h.status('nolib'); return {send(){}} }
-  let peer, conn, timer;
-  const retry = () => { clearTimeout(timer); timer = setTimeout(connect, 2500); };
-  function connect(){
-    if (!peer || peer.destroyed) {
-      peer = new Peer({debug:1});
-      peer.on('open', connect);
-      peer.on('error', e => { h.status(e.type === 'peer-unavailable' ? 'noroom' : 'closed'); retry(); });
-      peer.on('disconnected', () => { try { peer.reconnect(); } catch(e){} });
-      return;
-    }
-    if (!peer.open) return;
-    conn = peer.connect(PREFIX + code, {reliable:true});
-    conn.on('open', () => h.status('open'));
-    conn.on('data', d => h.msg(d));
-    conn.on('close', () => { h.status('closed'); retry(); });
-    conn.on('error', () => { h.status('closed'); retry(); });
-  }
-  connect();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && (!conn || !conn.open)) connect(); });
-  return { send(msg){ if (conn && conn.open) try { conn.send(msg); } catch(e){} } };
+  return MQClient(code, h);
 }
 
 /* ================= 선생님(진행자) ================= */
@@ -567,6 +530,8 @@ function Client(code){
     if (a === 'yes' || a === 'no') net.send({t:'judge', yes:a === 'yes'});
   });
   setInterval(() => { if (!endAt) return; document.querySelectorAll('[data-timer]').forEach(el => el.textContent = fmt(endAt - Date.now())); }, 250);
+  // 연결 유지 신호: 끊겼다가 돌아와도 선생님 화면이 다시 알아봄
+  setInterval(() => { if (me && status !== 'closed') net.send({t:'ping', pid:me.pid, name:me.name}); }, 8000);
   render();
 }
 
