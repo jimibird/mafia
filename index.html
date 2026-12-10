@@ -7,56 +7,56 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{--night:#102829;--night2:#1a4544;--moon:#ffdb80;--day:#e2efdf;--day2:#fffaf0;--ink:#193d35;--red:#a43d55;--blue:#236759;--green:#2d7653;--muted:#526b61;--r:22px}
+:root{color-scheme:dark;--night:#13171d;--night2:#31353d;--moon:#e9bb83;--surface:#21252b;--surface-raised:#2b3037;--edge:#615447;--ink:#f6ede0;--red:#963e46;--blue:#455c76;--green:#3f6358;--muted:#c4bbaf;--r:8px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
-body{font:17px/1.5 "Gowun Dodum",system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 20% 0%,#fff4cd 0,transparent 48%),linear-gradient(150deg,#eaf2df,#b8d9cc) fixed;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-body.night{background:radial-gradient(ellipse at 80% 4%,#356764 0,transparent 45%),var(--night);color:#f1f9eb}
+body{font:17px/1.5 "Gowun Dodum",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#14171ad9,#171b20a6),url("art/village-night.png") center/cover no-repeat fixed,var(--night);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.night{background-image:linear-gradient(180deg,#0b0e13e8,#10131bd4),url("art/village-night.png")}
 h1,h2,h3,.jua{font-family:"Jua",system-ui,sans-serif;font-weight:400;margin:0;line-height:1.15}
-button{font:inherit;font-family:"Jua",system-ui,sans-serif;border:0;border-radius:14px;padding:12px 18px;min-height:48px;cursor:pointer;background:#edf5e9;color:var(--ink);box-shadow:inset 0 -3px 0 rgba(23,57,47,.18)}
+button{font:inherit;font-family:"Jua",system-ui,sans-serif;border:1px solid #797064;border-radius:6px;padding:12px 18px;min-height:48px;cursor:pointer;background:var(--surface-raised);color:var(--ink);box-shadow:inset 0 -3px 0 #12141866}
+button:hover:not(:disabled){border-color:var(--moon)}
 button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
 button:disabled{opacity:.45;cursor:default}
-button.pri{background:var(--moon);color:#3a2a00}
+button.pri{background:var(--moon);border-color:#e8c094;color:#24180e}
 button.red{background:var(--red);color:#fff}
 button.blue{background:var(--blue);color:#fff}
 button.ghost{background:transparent;box-shadow:none;border:2px solid currentColor}
-.night button.ghost{color:#e1f1e5}
-button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-input{font:inherit;font-size:20px;padding:12px 14px;border-radius:14px;border:2px solid #a9c8b7;width:100%}
+.night button.ghost{color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+input{font:inherit;font-size:20px;padding:12px 14px;border-radius:6px;border:2px solid #746758;background:#171a20;color:var(--ink);width:100%}
 .wrap{max-width:1240px;margin:0 auto;padding:clamp(14px,3vw,32px)}
-.card{background:var(--day2);border-radius:var(--r);padding:clamp(18px,4vw,26px);border:1px solid #caddcb;box-shadow:0 8px 24px #24524712}
-.night .card{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid rgba(255,255,255,.12)}
+.card{background:var(--surface);border-radius:var(--r);padding:clamp(18px,4vw,26px);border:1px solid var(--edge);box-shadow:0 8px 24px #0a0b1077}
+.night .card{background:#1c2128}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.muted{color:var(--muted)}.night .muted{color:#bfdfcf}
+.muted{color:var(--muted)}
 .center{text-align:center}
 .big{font-size:clamp(28px,5vw,52px)}
 .huge{font-size:clamp(48px,10vw,120px);margin:.1em 0}
 .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .btnlink{display:block;text-decoration:none}
-.chip{border-radius:14px;padding:10px 12px;background:#fff;border:2px solid #cfe0d2;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-family:"Jua";font-size:18px;position:relative;white-space:nowrap}
-.night .chip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15);color:#fff}
+.chip{border-radius:6px;padding:10px 12px;background:var(--surface-raised);border:1px solid var(--edge);display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-family:"Jua";font-size:18px;position:relative;white-space:nowrap}
+.night .chip{background:#232832}
 .chip .n{background:var(--night2);color:#fff;border-radius:9px;min-width:30px;height:30px;display:grid;place-items:center;font-size:15px}
 .chip.out{opacity:.45;text-decoration:line-through}
 .chip.off::after{content:"📵";position:absolute;right:6px;top:4px;font-size:13px}
-.chip .x{margin-left:auto;min-height:30px;padding:2px 8px;font-size:14px;box-shadow:none;background:#eaf3e9}
-.tag{white-space:nowrap;font-size:13px;padding:2px 8px;border-radius:99px;background:#e3efe1;color:var(--ink);font-family:"Gowun Dodum"}
+.chip .x{margin-left:auto;min-height:30px;padding:2px 8px;font-size:14px;box-shadow:none;background:#38383e}
+.tag{white-space:nowrap;font-size:13px;padding:2px 8px;border-radius:4px;background:#343c48;color:var(--ink);font-family:"Gowun Dodum"}
 .pick{width:100%;justify-content:center;min-height:56px;font-size:19px}
-.pick.sel{outline:4px solid var(--moon);background:#fff6d6;color:#3a2a00}
-.night .pick.sel{background:var(--moon);color:#3a2a00}
-.banner{padding:12px 16px;border-radius:14px;background:#fff4d6;color:#5a4000;margin-bottom:14px}
+.pick.sel{outline:2px solid var(--moon);outline-offset:-2px;background:#503b2c;color:#fff3de}
+.banner{padding:12px 16px;border-radius:6px;background:#473423;color:#ffe0b8;border:1px solid #8f6945;margin-bottom:14px}
 .timer{font-family:"Jua";font-variant-numeric:tabular-nums}
-.bar{height:34px;border-radius:10px;background:#dce9dd;overflow:hidden;position:relative}
+.bar{height:34px;border-radius:5px;background:#31363e;overflow:hidden;position:relative}
 .bar i{display:block;height:100%;background:var(--blue)}
 .bar span{position:absolute;inset:0 10px;display:flex;align-items:center;justify-content:space-between;font-family:"Jua";color:#fff;mix-blend-mode:normal;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-.rolecard{border-radius:22px;padding:22px;color:#fff;text-align:center}
-.portrait{display:block;object-fit:contain;width:52px;height:52px;flex:none}.rolecard .portrait{width:146px;height:146px;margin:0 auto 12px}.rolecard{border:1px solid #ffffff42;box-shadow:0 10px 28px #10282926}.role-team{display:inline-block;padding:3px 12px;border-radius:99px;background:#fff;color:var(--ink);font-family:"Jua";margin-bottom:5px}.role-list{display:grid;gap:11px;padding:0;margin:18px 0 0;list-style:none}.role-list li{display:flex;align-items:center;gap:12px}.role-list b{display:block;font-family:"Jua";font-weight:400;font-size:19px}.role-symbol{flex:none;font-size:24px}.rolecard .role-symbol{font-size:58px;margin:0 0 8px}.night .bar{background:#345450}
+.rolecard{border-radius:var(--r);padding:22px;color:var(--ink);text-align:center;border:1px solid var(--edge);box-shadow:0 10px 28px #0a0b1077;background:linear-gradient(150deg,var(--role-tone),#22262d 72%)}
+.portrait{display:block;object-fit:contain;width:52px;height:52px;flex:none;image-rendering:pixelated}.rolecard .portrait{width:155px;height:155px;margin:0 auto 12px;border:1px solid #967250;border-radius:5px}.role-team{display:inline-block;padding:3px 12px;border-radius:4px;background:#1b2027;color:var(--moon);font-family:"Jua";margin-bottom:5px}.role-list{display:grid;gap:11px;padding:0;margin:18px 0 0;list-style:none}.role-list li{display:flex;align-items:center;gap:12px}.role-list b{display:block;font-family:"Jua";font-weight:400;font-size:19px;color:var(--moon)}.role-symbol{flex:none;font-size:24px}.rolecard .role-symbol{font-size:58px;margin:0 0 8px}
 .avatar-picker{margin:14px 0}.avatar-picker h2{font-size:26px}.avatar-status{min-height:1.5em;margin:8px 0 12px;color:var(--muted)}
 .avatar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:8px}
-.avatar-choice{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 3px 8px;font-size:14px;line-height:1.15;text-wrap:balance;background:#f2f5e9;border:2px solid transparent}
-.avatar-choice .portrait{width:54px;height:54px}.avatar-choice[aria-pressed="true"]{border-color:var(--blue);background:#deeee1;box-shadow:none}
+.avatar-choice{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 3px 8px;font-size:14px;line-height:1.15;text-wrap:balance;background:#2b3139;border:1px solid #665547}
+.avatar-choice .portrait{width:62px;height:62px;border-radius:3px}.avatar-choice[aria-pressed="true"]{border-color:var(--moon);background:#4a382b;box-shadow:inset 0 0 0 1px var(--moon)}
 .avatar-choice small{display:block;font-family:"Gowun Dodum",sans-serif;min-height:1.15em;color:var(--ink)}
-.avatar-choice:disabled{opacity:1;background:#e8ebe1;color:#465950}.avatar-choice:disabled .portrait{opacity:.38}
-.avatar-clear{min-height:38px;padding:6px 12px;margin-top:12px}.avatar-error{color:#9a3b52;font-weight:bold}
+.avatar-choice:disabled{opacity:1;background:#191d24;color:#c4bbaf}.avatar-choice:disabled .portrait{opacity:.43}
+.avatar-clear{min-height:38px;padding:6px 12px;margin-top:12px}.avatar-error{color:#ffb69f;font-weight:bold}
 .player-mark{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}.player-mark .portrait{width:28px;height:28px}
 @media(max-width:360px){.avatar-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:9}
@@ -72,14 +72,10 @@ input{font:inherit;font-size:20px;padding:12px 14px;border-radius:14px;border:2p
 .ann{font-family:"Jua";font-size:clamp(24px,3.6vw,42px);line-height:1.3}
 .moon{width:120px;height:120px;border-radius:50%;background:var(--moon);box-shadow:-28px 0 0 0 var(--night) inset,0 0 60px rgba(255,215,94,.5);margin:0 auto 16px}
 .sun{width:110px;height:110px;border-radius:50%;background:#ffb627;box-shadow:0 0 0 14px #ffe2a1,0 0 70px #ffcf5c;margin:10px auto 26px}
-.mod{border:2px dashed var(--red);border-radius:14px;padding:12px;margin-top:16px;background:#fff}
-.mod table{width:100%;border-collapse:collapse;font-size:15px;color:var(--ink)}.mod td{border-bottom:1px solid #eee;padding:4px}
+.mod{border:2px dashed var(--red);border-radius:8px;padding:12px;margin-top:16px;background:var(--surface)}
+.mod table{width:100%;border-collapse:collapse;font-size:15px;color:var(--ink)}.mod td{border-bottom:1px solid var(--edge);padding:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.grove{position:relative;isolation:isolate;width:100%;height:clamp(140px,27vw,198px);border-radius:28px;overflow:hidden;margin:0 auto 20px;background:radial-gradient(circle at 51% 36%,#456e62,transparent 55%),linear-gradient(#112b2e,#24504b)}
-.grove::before,.grove::after{content:"";position:absolute;inset:auto 0 0;height:78%;background:#305b51;clip-path:polygon(0 54%,7% 15%,14% 54%,20% 27%,28% 68%,36% 48%,43% 77%,52% 65%,62% 81%,69% 45%,75% 61%,83% 16%,90% 60%,97% 4%,100% 27%,100% 100%,0 100%)}
-.grove::after{height:60%;background:#122f31;transform:scaleX(-1)}
-.grove .moon{position:absolute;left:50%;top:14%;transform:translateX(-50%);width:72px;height:72px;background:#ffe6a8;box-shadow:inset -8px -5px #f0cc81,0 0 42px #ffdb805b}
-.grove .moon::after{content:"";position:absolute;inset:18px 0 0 15px;width:13px;height:13px;border-radius:50%;background:#f0d48e;box-shadow:26px 17px 0 -2px #f0d48e,110px -10px 0 -5px #fff1c7,-92px 15px 0 -4px #fff1c7,85px 27px 0 -5px #fff1c7}
+.grove{width:100%;height:clamp(140px,30vw,240px);margin:0 auto 20px;border:1px solid #7d654f;border-radius:var(--r);background:var(--surface) url("art/village-night.png") center/cover no-repeat;image-rendering:pixelated}
 </style>
 <meta name="claude:search" content="교실용 마피아 게임. 선생님 화면에 QR을 띄우면 학생들이 웨일북으로 입장해 비밀 역할을 받고 밤 행동과 투표를 합니다.">
 </head>
@@ -118,7 +114,7 @@ const AVATARS = ['여우','부엉이','토끼','다람쥐','고슴도치','곰',
   .flatMap(animal => ['나뭇잎 스카프','별모자','헤드폰'].map(item => animal + ' · ' + item));
 const validAvatar = id => Number.isInteger(id) && id >= 1 && id <= AVATARS.length;
 const avatarImage = id => validAvatar(id)
-  ? '<img class="portrait" src="art/a' + String(id).padStart(2, '0') + '.png" alt="" width="180" height="180">'
+  ? '<img class="portrait" src="art/d' + String(id).padStart(2, '0') + '.png" alt="" width="180" height="180">'
   : '';
 const avatarMark = p => '<span class="player-mark">' + avatarImage(p.avatar) + '<span class="n">' + p.num + '</span></span>';
 const SPECIALS = ['police','doctor','reporter','soldier','politician'];
@@ -499,7 +495,7 @@ function Client(code){
     const mates = V.mates && V.mates.length ? '<p class="jua" style="font-size:20px;margin-top:10px">같은 편 마피아 · ' + V.mates.map(id => esc(name(id))).join(', ') + '</p>' : (V.me.role === 'mafia' ? '<p class="jua">혼자 움직이는 마피아예요!</p>' : '');
     const log = V.policeLog && V.policeLog.length ? '<div style="margin-top:10px;text-align:left">' + V.policeLog.map(l => '<div>' + l.round + '일째 밤: ' + esc(l.name) + ' → ' + (l.mafia ? '🦹 마피아!' : '🙂 마피아 아님') + '</div>').join('') + '</div>' : '';
     const design = avatarImage(V.me.avatar) || '<div class="role-symbol" aria-hidden="true">' + r.e + '</div>';
-    return '<div class="rolecard" style="background:' + r.c + '">' + design + '<span class="role-team">' + teamName(r.team) + '</span><h2 class="big" style="margin:6px 0">' + r.name + '</h2><p style="margin:0">' + r.desc + '</p>' + mates + log + '</div>';
+    return '<div class="rolecard" style="--role-tone:' + r.c + '">' + design + '<span class="role-team">' + teamName(r.team) + '</span><h2 class="big" style="margin:6px 0">' + r.name + '</h2><p style="margin:0">' + r.desc + '</p>' + mates + log + '</div>';
   }
   function roleToggle(){
     if (!V || !V.me.role) return '';
@@ -559,7 +555,7 @@ function Client(code){
     let h = '<div class="wrap" style="max-width:560px">';
     if (status !== 'open' && st) h += '<div class="banner">📡 ' + st + '</div>';
     if (!me) {
-      h += '<div class="center" style="margin:20px 0"><div class="grove" aria-hidden="true"><div class="moon"></div></div><h1 class="big">달빛 숲마을 마피아</h1><p class="muted">방 코드 ' + esc(code) + '</p></div>' + (rejected ? '<div class="banner">' + esc(rejected) + '</div>' : '') +
+      h += '<div class="center" style="margin:20px 0"><div class="grove" aria-hidden="true"></div><h1 class="big">달빛 숲마을 마피아</h1><p class="muted">방 코드 ' + esc(code) + '</p></div>' + (rejected ? '<div class="banner">' + esc(rejected) + '</div>' : '') +
         '<form id="jf" class="card"><label class="jua" for="nm" style="font-size:20px">내 이름</label><input id="nm" maxlength="10" autocomplete="off" placeholder="예: 김민준" style="margin:8px 0 14px"><button class="pri" style="width:100%;font-size:22px">입장하기</button></form>';
     } else if (!V) {
       h += '<div class="card center" style="margin-top:20px"><p class="huge">⏳</p><h2 class="big">' + esc(me.name) + ', 들어가는 중…</h2></div>';
@@ -601,10 +597,10 @@ function Client(code){
 /* ================= 첫 화면 ================= */
 function Landing(){
   const saved = LS.get('km-host');
-  app.innerHTML = '<div class="wrap" style="max-width:640px"><div class="center" style="margin:30px 0 20px"><div class="grove" aria-hidden="true"><div class="moon"></div></div><h1 class="big">달빛 숲마을 마피아</h1><p class="muted">선생님 화면에 QR을 띄우고, 학생들은 웨일북으로 들어와요.</p></div>' +
+  app.innerHTML = '<div class="wrap" style="max-width:640px"><div class="center" style="margin:30px 0 20px"><div class="grove" aria-hidden="true"></div><h1 class="big">달빛 숲마을 마피아</h1><p class="muted">선생님 화면에 QR을 띄우고, 학생들은 웨일북으로 들어와요.</p></div>' +
     '<div class="card"><h2 style="font-size:24px">👩‍🏫 선생님</h2><p class="muted">TV·전자칠판에 연결된 컴퓨터에서 방을 만드세요.</p><div class="row"><a class="btnlink" href="host/index.html' + (MOCK ? '?mock=1' : '') + '" style="flex:1"><button class="pri" style="width:100%">🎬 선생님 화면 열기</button></a></div><p class="muted" style="font-size:14px;margin:10px 0 4px">컴퓨터가 느리거나 화면이 안 뜨면 간단한 화면으로 하세요.</p><div class="row"><button data-a="new" style="flex:1">간단한 화면으로 방 만들기</button>' + (saved && saved.players && saved.players.length ? '<button data-a="resume">이전 방 이어하기 (' + esc(saved.code) + ')</button>' : '') + '</div></div>' +
     '<form id="cf" class="card" style="margin-top:16px"><h2 style="font-size:24px">🧒 학생</h2><p class="muted">QR을 못 찍으면 방 코드를 입력하세요.</p><div class="row"><input id="cc" maxlength="5" placeholder="방 코드 5자리" style="flex:1;text-transform:uppercase;letter-spacing:3px"><button class="blue">입장</button></div></form>' +
-    '<details class="card" style="margin-top:16px"><summary class="jua" style="font-size:20px;cursor:pointer">📖 게임 규칙</summary><p>달빛 숲마을에 마피아가 숨어 있어요. <b>밤</b>에는 마피아가 한 명을 지목하고, 경찰은 조사하고, 의사는 친구를 지켜요. <b>낮</b>에는 모두 토론한 뒤 투표로 마피아라고 생각하는 친구를 골라요.</p><p>마피아를 모두 찾으면 <b>시민 팀 승리</b>, 마피아 수가 나머지와 같아지면 <b>마피아 팀 승리</b>!</p><ul class="role-list">' + Object.values(ROLES).map(r => '<li><span class="role-symbol" aria-hidden="true">' + r.e + '</span><span><b style="color:' + r.c + '">' + r.name + '</b>' + r.desc + '</span></li>').join('') + '</ul></details></div>';
+    '<details class="card" style="margin-top:16px"><summary class="jua" style="font-size:20px;cursor:pointer">📖 게임 규칙</summary><p>달빛 숲마을에 마피아가 숨어 있어요. <b>밤</b>에는 마피아가 한 명을 지목하고, 경찰은 조사하고, 의사는 친구를 지켜요. <b>낮</b>에는 모두 토론한 뒤 투표로 마피아라고 생각하는 친구를 골라요.</p><p>마피아를 모두 찾으면 <b>시민 팀 승리</b>, 마피아 수가 나머지와 같아지면 <b>마피아 팀 승리</b>!</p><ul class="role-list">' + Object.values(ROLES).map(r => '<li><span class="role-symbol" aria-hidden="true">' + r.e + '</span><span><b>' + r.name + '</b>' + r.desc + '</span></li>').join('') + '</ul></details></div>';
   app.addEventListener('click', e => {
     const b = e.target.closest('button[data-a]'); if (!b) return;
     if (b.dataset.a === 'new') { LS.del('km-host'); Host(null); }
