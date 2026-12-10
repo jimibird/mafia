@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>우리 반 마피아 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 교실 놀이, 밝고 또렷하게 / IDEA: 밤-낮이 바뀌는 마을 게임판 / COLOUR: 밤 남색 + 달빛 노랑 + 마피아 빨강, 낮 하늘색 */
+:root{--night:#141b3c;--night2:#222b5c;--moon:#ffd75e;--day:#e9f4ff;--day2:#ffffff;--ink:#1b1f33;--red:#e5484d;--blue:#3e63dd;--green:#2f9e66;--muted:#6b7190;--r:18px}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:17px/1.5 "Gowun Dodum",system-ui,sans-serif;color:var(--ink);background:var(--day);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body.night{background:radial-gradient(circle at 80% 10%,#2c3a80 0,var(--night) 55%);color:#eef0ff}
+h1,h2,h3,.jua{font-family:"Jua",system-ui,sans-serif;font-weight:400;margin:0;line-height:1.15}
+button{font:inherit;font-family:"Jua",system-ui,sans-serif;border:0;border-radius:14px;padding:12px 18px;min-height:48px;cursor:pointer;background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--moon);color:#3a2a00}
+button.red{background:var(--red);color:#fff}
+button.blue{background:var(--blue);color:#fff}
+button.ghost{background:transparent;box-shadow:none;border:2px solid currentColor}
+.night button.ghost{color:#cfd5ff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input{font:inherit;font-size:20px;padding:12px 14px;border-radius:14px;border:2px solid #c9cfe6;width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(14px,3vw,32px)}
+.card{background:var(--day2);border-radius:var(--r);padding:18px;box-shadow:0 6px 24px rgba(20,27,60,.08)}
+.night .card{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid rgba(255,255,255,.12)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}.night .muted{color:#aab2df}
+.center{text-align:center}
+.big{font-size:clamp(28px,5vw,52px)}
+.huge{font-size:clamp(48px,10vw,120px);margin:.1em 0}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.btnlink{display:block;text-decoration:none}
+.chip{border-radius:14px;padding:10px 12px;background:#fff;border:2px solid #dfe4f5;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-family:"Jua";font-size:18px;position:relative;white-space:nowrap}
+.night .chip{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15);color:#fff}
+.chip .n{background:var(--night2);color:#fff;border-radius:9px;min-width:30px;height:30px;display:grid;place-items:center;font-size:15px}
+.chip.out{opacity:.45;text-decoration:line-through}
+.chip.off::after{content:"📵";position:absolute;right:6px;top:4px;font-size:13px}
+.chip .x{margin-left:auto;min-height:30px;padding:2px 8px;font-size:14px;box-shadow:none;background:#f1f3fb}
+.tag{white-space:nowrap;font-size:13px;padding:2px 8px;border-radius:99px;background:#eef1ff;color:#334;font-family:"Gowun Dodum"}
+.pick{width:100%;justify-content:center;min-height:56px;font-size:19px}
+.pick.sel{outline:4px solid var(--moon);background:#fff6d6;color:#3a2a00}
+.night .pick.sel{background:var(--moon);color:#3a2a00}
+.banner{padding:12px 16px;border-radius:14px;background:#fff4d6;color:#5a4000;margin-bottom:14px}
+.timer{font-family:"Jua";font-variant-numeric:tabular-nums}
+.bar{height:34px;border-radius:10px;background:#e3e8f8;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--blue)}
+.bar span{position:absolute;inset:0 10px;display:flex;align-items:center;justify-content:space-between;font-family:"Jua";color:#fff;mix-blend-mode:normal;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.rolecard{border-radius:22px;padding:22px;color:#fff;text-align:center}
+.rolecard .e{font-size:76px;line-height:1}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;z-index:9}
+.host-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.split{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+#qr{background:#fff;padding:14px;border-radius:16px;display:grid;place-items:center;min-height:200px}
+#qr img,#qr canvas{width:100%!important;height:auto!important;max-width:320px}
+.set{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center}
+.tog{min-height:40px;padding:6px 12px;font-size:15px}
+.tog.on{background:var(--blue);color:#fff}
+.stepper{display:flex;align-items:center;gap:8px}.stepper button{min-height:40px;width:44px;padding:0}
+.ann{font-family:"Jua";font-size:clamp(24px,3.6vw,42px);line-height:1.3}
+.moon{width:120px;height:120px;border-radius:50%;background:var(--moon);box-shadow:-28px 0 0 0 var(--night) inset,0 0 60px rgba(255,215,94,.5);margin:0 auto 16px}
+.sun{width:110px;height:110px;border-radius:50%;background:#ffb627;box-shadow:0 0 0 14px #ffe08a,0 0 70px #ffcf5c;margin:10px auto 26px}
+.mod{border:2px dashed var(--red);border-radius:14px;padding:12px;margin-top:16px;background:#fff}
+.mod table{width:100%;border-collapse:collapse;font-size:15px;color:var(--ink)}.mod td{border-bottom:1px solid #eee;padding:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<meta name="claude:search" content="교실용 마피아 게임. 선생님 화면에 QR을 띄우면 학생들이 웨일북으로 입장해 비밀 역할을 받고 밤 행동과 투표를 합니다.">
+</head>
+<body>
+<div id="app"><div class="wrap center"><h1 class="big">우리 반 마피아 게임</h1><p class="muted">불러오는 중…</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const app = document.getElementById('app');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const params = new URLSearchParams(location.search);
+const MOCK = params.get('mock') === '1';
+const PREFIX = 'classmafia-kr-v1-';
+const LS = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; };
+const shuffle = arr => { for (let i = arr.length - 1; i > 0; i--) { const j = rnd(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; };
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const newCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 5; i++) s += A[rnd(A.length)]; return s; };
+// 받침 따라 조사 고르기: j('민준','이','가')
+const batchim = w => { const c = String(w).trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0; };
+const j = (name, a, b) => { const c = String(name).trim().slice(-1).charCodeAt(0); if (c >= 0xAC00 && c <= 0xD7A3) return name + (((c - 0xAC00) % 28) ? a : b); return name + a + '(' + b + ')'; };
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1;speechSynthesis.speak(u)}catch(e){}}
+
+const ROLES = {
+  mafia:{name:'마피아',e:'🦹',team:'mafia',c:'#c4363b',desc:'밤마다 친구 한 명을 골라 탈락시켜요. 마피아끼리는 서로 누군지 알아요. 낮에는 시민인 척!'},
+  police:{name:'경찰',e:'👮',team:'citizen',c:'#3e63dd',desc:'밤마다 한 명을 조사해서 마피아인지 아닌지 바로 알 수 있어요.'},
+  doctor:{name:'의사',e:'🩺',team:'citizen',c:'#2f9e66',desc:'밤마다 한 명을 골라 마피아로부터 지켜요. 나 자신도 지킬 수 있어요.'},
+  reporter:{name:'기자',e:'📰',team:'citizen',c:'#e5751f',desc:'게임 중 딱 한 번! 밤에 한 명을 취재하면 다음 날 아침 그 친구의 직업이 모두에게 공개돼요.'},
+  soldier:{name:'군인',e:'🪖',team:'citizen',c:'#7b4bb7',desc:'마피아에게 지목당해도 한 번은 버텨요.'},
+  politician:{name:'정치인',e:'🎩',team:'citizen',c:'#9a6a00',desc:'투표로는 탈락하지 않고, 내 표는 2표로 계산돼요.'},
+  citizen:{name:'시민',e:'🙂',team:'citizen',c:'#59607e',desc:'특별한 능력은 없지만 토론과 투표로 마피아를 찾아내요!'}
+};
+const SPECIALS = ['police','doctor','reporter','soldier','politician'];
+const teamName = t => t === 'mafia' ? '마피아 팀' : '시민 팀';
+const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+/* ================= 통신 ================= */
+function hostNet(code, h){
+  if (MOCK) {
+    const bc = new BroadcastChannel('km-' + code);
+    bc.onmessage = e => { const d = e.data; if (d.to === 'host') h.msg(d.from, d.msg); };
+    setTimeout(h.ready, 0);
+    return { send(cid, msg){ bc.postMessage({to:cid, msg}); } };
+  }
+  if (!window.Peer) { h.error('통신 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return {send(){}} }
+  const conns = {}; let tries = 0, peer;
+  const start = () => {
+    peer = new Peer(PREFIX + code, {debug:1});
+    peer.on('open', () => { tries = 0; h.ready(); });
+    peer.on('connection', conn => {
+      conns[conn.peer] = conn;
+      conn.on('data', d => h.msg(conn.peer, d));
+      conn.on('close', () => { delete conns[conn.peer]; h.drop(conn.peer); });
+      conn.on('error', () => {});
+    });
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch(e){} });
+    peer.on('error', e => {
+      if (e.type === 'unavailable-id' && tries++ < 8) { peer.destroy(); setTimeout(start, 4000); h.error('방을 다시 여는 중… (' + tries + ')', true); }
+      else if (e.type !== 'peer-unavailable') h.error('연결 오류: ' + e.type, true);
+    });
+  };
+  start();
+  return { send(cid, msg){ const c = conns[cid]; if (c && c.open) try { c.send(msg); } catch(e){} } };
+}
+function clientNet(code, h){
+  if (MOCK) {
+    const cid = 'c' + uid(); const bc = new BroadcastChannel('km-' + code);
+    bc.onmessage = e => { if (e.data.to === cid) h.msg(e.data.msg); };
+    setTimeout(() => h.status('open'), 0);
+    return { send(msg){ bc.postMessage({to:'host', from:cid, msg}); } };
+  }
+  if (!window.Peer) { h.status('nolib'); return {send(){}} }
+  let peer, conn, timer;
+  const retry = () => { clearTimeout(timer); timer = setTimeout(connect, 2500); };
+  function connect(){
+    if (!peer || peer.destroyed) {
+      peer = new Peer({debug:1});
+      peer.on('open', connect);
+      peer.on('error', e => { h.status(e.type === 'peer-unavailable' ? 'noroom' : 'closed'); retry(); });
+      peer.on('disconnected', () => { try { peer.reconnect(); } catch(e){} });
+      return;
+    }
+    if (!peer.open) return;
+    conn = peer.connect(PREFIX + code, {reliable:true});
+    conn.on('open', () => h.status('open'));
+    conn.on('data', d => h.msg(d));
+    conn.on('close', () => { h.status('closed'); retry(); });
+    conn.on('error', () => { h.status('closed'); retry(); });
+  }
+  connect();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && (!conn || !conn.open)) connect(); });
+  return { send(msg){ if (conn && conn.open) try { conn.send(msg); } catch(e){} } };
+}
+
+/* ================= 선생님(진행자) ================= */
+function Host(resume){
+  let G = resume || {
+    code:newCode(), phase:'lobby', round:0, players:[], nextNum:1,
+    settings:{mafia:null, police:true, doctor:true, reporter:false, soldier:false, politician:false, discuss:180, defense:30, finalJudge:true, reveal:'role', tts:true},
+    night:null, vote:null, judge:null, accused:null, ann:null, timerEnd:null, winner:null, reporterUsed:false, policeLog:{}
+  };
+  const cid2pid = {}, pid2cid = {};
+  let showMod = false, netErr = '';
+  const P = id => G.players.find(p => p.id === id);
+  const alive = () => G.players.filter(p => p.alive);
+  const mafiaCount = () => G.settings.mafia ?? Math.max(1, Math.floor(G.players.length / 5));
+  const save = () => LS.set('km-host', G);
+  const joinURL = () => location.origin + location.pathname + '?join=' + G.code + (MOCK ? '&mock=1' : '');
+
+  const net = hostNet(G.code, {
+    ready(){ netErr = ''; render(); },
+    error(m, soft){ netErr = m; render(); },
+    drop(cid){ const pid = cid2pid[cid]; if (pid && pid2cid[pid] === cid) { const p = P(pid); if (p) p.connected = false; delete pid2cid[pid]; render(); } },
+    msg(cid, m){ onMsg(cid, m); }
+  });
+  const send = (pid, m) => { const c = pid2cid[pid]; if (c) net.send(c, m); };
+
+  function onMsg(cid, m){
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'hello') {
+      const pid = String(m.pid || '').slice(0, 40);
+      let p = P(pid);
+      if (!p) {
+        if (G.phase !== 'lobby') return net.send(cid, {t:'reject', why:'이미 게임이 시작됐어요. 다음 판에 함께해요!'});
+        if (G.players.length >= 40) return net.send(cid, {t:'reject', why:'방이 꽉 찼어요 (최대 40명).'});
+        let name = String(m.name || '').replace(/\s+/g, ' ').trim().slice(0, 10);
+        if (!name) return net.send(cid, {t:'reject', why:'이름을 입력해 주세요.'});
+        let base = name, k = 2; while (G.players.some(x => x.name === name)) name = base + k++;
+        p = {id:pid, name, num:G.nextNum++, alive:true, role:null, connected:true, shield:false, scooped:false};
+        G.players.push(p);
+      }
+      const old = pid2cid[p.id]; if (old && old !== cid) delete cid2pid[old];
+      pid2cid[p.id] = cid; cid2pid[cid] = p.id; p.connected = true;
+      return update();
+    }
+    const pid = cid2pid[cid]; const p = P(pid); if (!p) return;
+    if (m.t === 'night' && G.phase === 'night' && p.alive) {
+      const n = G.night; const kind = nightKind(p); if (!kind) return;
+      if (n.done[pid] && kind !== 'kill') return; // 마피아만 바꿀 수 있음
+      const tg = m.target === 'pass' && kind === 'scoop' ? 'pass' : P(m.target);
+      if (!tg) return;
+      if (tg !== 'pass' && !tg.alive) return;
+      if (kind === 'kill' && tg.role === 'mafia') return;
+      if ((kind === 'check' || kind === 'scoop' || kind === 'memo') && tg.id === pid) return;
+      n.acts[pid] = tg === 'pass' ? 'pass' : tg.id; n.done[pid] = true;
+      if (kind === 'check') { (G.policeLog[pid] ||= []).push({round:G.round, id:tg.id, name:tg.name, mafia:tg.role === 'mafia'}); }
+      return update();
+    }
+    if (m.t === 'vote' && G.phase === 'vote' && p.alive && !G.vote[pid]) {
+      if (m.target !== 'skip') { const t = P(m.target); if (!t || !t.alive || t.id === pid) return; }
+      G.vote[pid] = m.target; update();
+      if (alive().every(a => G.vote[a.id])) closeVote();
+      return;
+    }
+    if (m.t === 'judge' && G.phase === 'judge' && p.alive && p.id !== G.accused && G.judge[pid] === undefined) {
+      G.judge[pid] = !!m.yes; update();
+      if (alive().filter(a => a.id !== G.accused).every(a => G.judge[a.id] !== undefined)) closeJudge();
+    }
+  }
+
+  function nightKind(p){
+    switch (p.role) {
+      case 'mafia': return 'kill';
+      case 'police': return 'check';
+      case 'doctor': return 'heal';
+      case 'reporter': return G.reporterUsed ? 'memo' : 'scoop';
+      default: return 'memo';
+    }
+  }
+  function publicRole(p){
+    if (G.phase === 'end') return p.role;
+    if (p.scooped) return p.role;
+    if (!p.alive && G.settings.reveal === 'role') return p.role;
+    if (!p.alive && G.settings.reveal === 'team') return ROLES[p.role].team === 'mafia' ? 'mafia' : 'team-citizen';
+    return null;
+  }
+  function viewFor(pid){
+    const p = P(pid);
+    const v = {
+      phase:G.phase, round:G.round, code:G.code, ann:G.ann, winner:G.winner,
+      timerLeft: G.timerEnd ? G.timerEnd - Date.now() : null,
+      players:G.players.map(x => ({id:x.id, name:x.name, num:x.num, alive:x.alive, pub:publicRole(x)})),
+      me:{id:p.id, name:p.name, num:p.num, alive:p.alive, role:G.phase === 'lobby' ? null : p.role}
+    };
+    if (G.phase !== 'lobby' && p.role === 'mafia') v.mates = G.players.filter(x => x.role === 'mafia' && x.id !== pid).map(x => x.id);
+    if (G.phase === 'night' && p.alive) {
+      v.kind = nightKind(p); v.done = !!G.night.done[pid]; v.myAct = G.night.acts[pid] || null;
+      if (p.role === 'mafia') v.matePicks = G.players.filter(x => x.role === 'mafia' && x.alive && x.id !== pid).map(x => ({name:x.name, target:G.night.acts[x.id] || null}));
+    }
+    if (p.role === 'police') v.policeLog = G.policeLog[pid] || [];
+    if (G.phase === 'vote') { v.myVote = G.vote[pid] || null; v.voted = Object.keys(G.vote).length; v.voters = alive().length; }
+    if (['defense','judge','judgeResult'].includes(G.phase)) v.accused = G.accused;
+    if (G.phase === 'judge') { v.myJudge = G.judge[pid]; }
+    if (G.phase === 'voteResult' || G.phase === 'judgeResult') v.tally = G.tally;
+    return v;
+  }
+  function broadcast(){ for (const p of G.players) send(p.id, {t:'state', v:viewFor(p.id)}); }
+  function update(){ save(); broadcast(); render(); }
+  function setTimer(sec){ G.timerEnd = sec ? Date.now() + sec * 1000 : null; G.timerSpoken = false; }
+
+  // ---- 진행 ----
+  function startGame(){
+    const n = G.players.length, k = mafiaCount();
+    const specials = SPECIALS.filter(r => G.settings[r]);
+    if (n < 4) return toast('4명 이상 모여야 시작할 수 있어요.');
+    if (k * 2 >= n) return toast('마피아가 너무 많아요. 마피아 수를 줄여 주세요.');
+    if (k + specials.length > n) return toast('직업 수가 인원보다 많아요.');
+    const deck = Array(k).fill('mafia').concat(specials); while (deck.length < n) deck.push('citizen');
+    shuffle(deck);
+    G.players.forEach((p, i) => Object.assign(p, {role:deck[i], alive:true, shield:false, scooped:false}));
+    Object.assign(G, {round:0, reporterUsed:false, policeLog:{}, winner:null, accused:null});
+    G.phase = 'intro'; G.ann = {title:'역할을 확인하세요', lines:['웨일북에서 [내 역할 보기]를 눌러 몰래 확인하세요.','친구에게 보여주면 안 돼요! 🤫']}; setTimer(0);
+    speak('역할이 정해졌어요. 웨일북에서 몰래 확인하세요.');
+    update();
+  }
+  function goNight(){
+    G.round++; G.phase = 'night'; G.night = {acts:{}, done:{}}; G.ann = null; setTimer(0);
+    speak('밤이 되었습니다. 모두 고개를 숙이고 웨일북만 보세요.');
+    update();
+  }
+  function resolveNight(){
+    const n = G.night, lines = [];
+    const tally = {};
+    G.players.filter(p => p.alive && p.role === 'mafia').forEach(p => { const t = n.acts[p.id]; if (t) tally[t] = (tally[t] || 0) + 1; });
+    const max = Math.max(0, ...Object.values(tally));
+    const tops = Object.keys(tally).filter(k => tally[k] === max);
+    const target = tops.length ? P(tops[rnd(tops.length)]) : null;
+    const doc = G.players.find(p => p.alive && p.role === 'doctor');
+    const heal = doc ? n.acts[doc.id] : null;
+    const rep = G.players.find(p => p.alive && p.role === 'reporter');
+    let victim = null;
+    if (!target) lines.push('마피아가 아무도 고르지 않았어요. 조용한 밤이었어요.');
+    else if (heal === target.id) lines.push('🩺 의사가 ' + j(target.name, '을', '를') + ' 지켜냈어요! 아무도 탈락하지 않았어요.');
+    else if (target.role === 'soldier' && !target.shield) { target.shield = true; lines.push('🪖 ' + j(target.name, '은', '는') + ' 군인이었어요! 마피아의 공격을 버텨냈어요.'); target.scooped = true; }
+    else { victim = target; target.alive = false; lines.push('😢 ' + j(target.name, '이', '가') + ' 마피아에게 잡혀서 탈락했어요.'); const r = outLine(target); if (r) lines.push(r); }
+    if (rep && n.acts[rep.id] && n.acts[rep.id] !== 'pass' && !G.reporterUsed) {
+      G.reporterUsed = true;
+      if (rep !== victim) { const t = P(n.acts[rep.id]); t.scooped = true; lines.push('📰 특종! ' + t.name + '의 직업은 [' + ROLES[t.role].name + ']' + (batchim(ROLES[t.role].name) ? '이래요!' : '래요!')); }
+    }
+    G.ann = {title:'☀️ ' + G.round + '일째 아침', lines};
+    G.phase = 'morning'; setTimer(0);
+    speak('아침이 밝았습니다. ' + lines.join(' ').replace(/[\[\]🩺🪖😢📰]/g, ''));
+    if (!checkWin()) update();
+  }
+  function outLine(p){
+    if (G.settings.reveal === 'role') return j(p.name, '은', '는') + ' [' + ROLES[p.role].name + ']' + (batchim(ROLES[p.role].name) ? '이었어요.' : '였어요.');
+    if (G.settings.reveal === 'team') return j(p.name, '은', '는') + ' ' + teamName(ROLES[p.role].team) + '이었어요.';
+    return '';
+  }
+  function checkWin(){
+    const a = alive(), m = a.filter(p => p.role === 'mafia').length;
+    let w = null;
+    if (m === 0) w = 'citizen'; else if (m >= a.length - m) w = 'mafia';
+    if (!w) return false;
+    G.winner = w; G.phase = 'end'; setTimer(0);
+    speak(w === 'citizen' ? '시민 팀이 이겼습니다!' : '마피아 팀이 이겼습니다!');
+    update(); return true;
+  }
+  function goDiscuss(){ G.phase = 'discuss'; setTimer(G.settings.discuss); speak('토론을 시작하세요.'); update(); }
+  function goVote(){ G.phase = 'vote'; G.vote = {}; setTimer(0); speak('투표 시간입니다. 마피아라고 생각하는 친구를 고르세요.'); update(); }
+  function closeVote(){
+    const t = {}; let skip = 0;
+    for (const [pid, tg] of Object.entries(G.vote)) { const w = P(pid).role === 'politician' ? 2 : 1; if (tg === 'skip') skip += w; else t[tg] = (t[tg] || 0) + w; }
+    const rows = Object.entries(t).map(([id, c]) => ({id, name:P(id).name, c})).sort((a, b) => b.c - a.c);
+    const max = rows.length ? rows[0].c : 0; const tops = rows.filter(r => r.c === max);
+    G.tally = {rows, skip, total:alive().length};
+    let lines = [], next = 'night';
+    if (!rows.length || skip >= max) lines.push('기권이 가장 많아서 아무도 지목되지 않았어요.');
+    else if (tops.length > 1) lines.push('동점이에요! (' + tops.map(r => r.name).join(', ') + ') 아무도 탈락하지 않아요.');
+    else {
+      const acc = P(tops[0].id);
+      if (acc.role === 'politician') { acc.scooped = true; lines.push('🎩 ' + j(acc.name, '은', '는') + ' 정치인이라 투표로 탈락하지 않아요!'); }
+      else if (G.settings.finalJudge) { G.accused = acc.id; lines.push(j(acc.name, '이', '가') + ' 가장 많이 지목됐어요. 최후 변론을 들어 볼까요?'); next = 'defense'; }
+      else { eliminate(acc, lines); next = 'out'; }
+    }
+    G.ann = {title:'🗳️ 투표 결과', lines}; G.after = next; G.phase = 'voteResult'; setTimer(0);
+    speak(lines.join(' '));
+    update();
+  }
+  function eliminate(p, lines){ p.alive = false; lines.push('👋 ' + j(p.name, '이', '가') + ' 투표로 탈락했어요.'); const r = outLine(p); if (r) lines.push(r); }
+  function goDefense(){ G.phase = 'defense'; setTimer(G.settings.defense); speak(P(G.accused).name + ', 최후 변론을 해 주세요.'); update(); }
+  function goJudge(){ G.phase = 'judge'; G.judge = {}; setTimer(0); speak('찬반 투표를 시작합니다.'); update(); }
+  function closeJudge(){
+    let y = 0, n = 0; for (const [pid, v] of Object.entries(G.judge)) { const w = P(pid).role === 'politician' ? 2 : 1; v ? y += w : n += w; }
+    const acc = P(G.accused), lines = ['찬성 ' + y + ' : 반대 ' + n];
+    G.tally = {yes:y, no:n};
+    if (y > n) eliminate(acc, lines); else lines.push('😮‍💨 ' + j(acc.name, '이', '가') + ' 살아남았어요!');
+    G.ann = {title:'⚖️ 찬반 투표 결과', lines}; G.phase = 'judgeResult'; setTimer(0);
+    speak(lines.join(' '));
+    update();
+  }
+  function afterResult(){ if (!checkWin()) goNight(); }
+  function backToLobby(){ G.players.forEach(p => Object.assign(p, {role:null, alive:true, shield:false, scooped:false})); Object.assign(G, {phase:'lobby', round:0, ann:null, winner:null, night:null}); setTimer(0); update(); }
+  function kick(pid){ send(pid, {t:'kicked'}); G.players = G.players.filter(p => p.id !== pid); update(); }
+
+  // ---- 화면 ----
+  const chips = (opt = {}) => G.players.map(p => {
+    const pub = publicRole(p);
+    const tag = showMod && p.role ? ROLES[p.role].e + ' ' + ROLES[p.role].name : pub ? (pub === 'team-citizen' ? '시민 팀' : ROLES[pub].e + ' ' + ROLES[pub].name) : '';
+    return '<div class="chip ' + (p.alive ? '' : 'out ') + (p.connected ? '' : 'off') + '"><span class="n">' + p.num + '</span><span>' + esc(p.name) + '</span>' + (tag ? ' <span class="tag">' + esc(tag) + '</span>' : '') + (opt.kick ? '<button class="x" data-kick="' + esc(p.id) + '" aria-label="내보내기">✕</button>' : '') + '</div>';
+  }).join('');
+  const modPanel = () => {
+    if (!showMod || G.phase === 'lobby') return '';
+    const n = G.night;
+    const rows = G.players.map(p => {
+      const act = n && G.phase === 'night' && n.acts[p.id] ? (n.acts[p.id] === 'pass' ? '패스' : '→ ' + P(n.acts[p.id]).name) : '';
+      return '<tr><td>' + p.num + '. ' + esc(p.name) + '</td><td>' + ROLES[p.role].e + ' ' + ROLES[p.role].name + '</td><td>' + (p.alive ? '' : '탈락') + '</td><td>' + esc(act) + '</td></tr>';
+    }).join('');
+    return '<div class="mod"><b style="color:var(--red)">🔒 사회자 전용 — TV에 띄우지 마세요</b><table>' + rows + '</table></div>';
+  };
+  const bigTimer = () => G.timerEnd ? '<div class="huge timer center" data-timer>' + fmt(G.timerEnd - Date.now()) + '</div>' : '';
+  const annBlock = () => G.ann ? '<div class="card center"><h2 class="big" style="margin-bottom:10px">' + esc(G.ann.title) + '</h2>' + G.ann.lines.map(l => '<p class="ann" style="margin:6px 0">' + esc(l) + '</p>').join('') + '</div>' : '';
+
+  function render(){
+    document.body.classList.toggle('night', G.phase === 'night');
+    const top = '<div class="host-top"><h1 class="big">🌙 우리 반 마피아</h1><div class="row"><span class="tag" style="font-size:16px">방 코드 <b>' + G.code + '</b></span>' + (G.round ? '<span class="tag" style="font-size:16px">' + G.round + '일째</span>' : '') +
+      '<button class="tog ' + (G.settings.tts ? 'on' : '') + '" data-a="tts">🔊 음성 안내</button>' + (G.phase !== 'lobby' ? '<button class="tog ' + (showMod ? 'on' : '') + '" data-a="mod">🔒 사회자 정보</button>' : '') + '</div></div>' +
+      (netErr ? '<div class="banner">⚠️ ' + esc(netErr) + '</div>' : '') +
+      (location.protocol === 'file:' && !MOCK ? '<div class="banner">⚠️ 지금은 컴퓨터 파일로 열려 있어서 학생 웨일북이 이 주소로 들어올 수 없어요. 이 파일을 웹(예: GitHub Pages)에 올린 뒤 그 주소로 열어 주세요.</div>' : '');
+    let body = '';
+    const ph = G.phase;
+    if (ph === 'lobby') {
+      const s = G.settings, k = mafiaCount(), n = G.players.length;
+      const specials = SPECIALS.filter(r => s[r]).length;
+      const tog = r => '<button class="tog ' + (s[r] ? 'on' : '') + '" data-role="' + r + '">' + ROLES[r].e + ' ' + ROLES[r].name + '</button>';
+      body = '<div class="split"><div class="card center"><h2 style="font-size:26px">📱 QR을 찍고 들어오세요</h2><div id="qr" style="margin:12px 0"></div><p class="muted" style="word-break:break-all;font-size:14px">' + esc(joinURL()) + '</p><p class="jua" style="font-size:22px">또는 코드 입력: <b style="font-size:34px;letter-spacing:4px">' + G.code + '</b></p></div>' +
+        '<div><div class="card"><div class="row" style="justify-content:space-between"><h2 style="font-size:26px">들어온 친구 ' + n + '명</h2><button class="pri" data-a="start" ' + (n < 4 ? 'disabled' : '') + '>▶ 게임 시작</button></div><p class="muted">' + (n < 4 ? '4명 이상 모이면 시작할 수 있어요.' : '모두 들어왔으면 시작하세요.') + '</p><div class="grid">' + (chips({kick:true}) || '<p class="muted">아직 아무도 없어요.</p>') + '</div></div>' +
+        '<div class="card" style="margin-top:16px"><h3 style="font-size:22px;margin-bottom:10px">⚙️ 게임 설정</h3><div class="set">' +
+        '<span>🦹 마피아 수</span><div class="stepper"><button data-a="m-">−</button><b class="jua" style="font-size:22px">' + k + '</b><button data-a="m+">+</button></div>' +
+        '<span>직업 (켜기/끄기)</span><div class="row">' + SPECIALS.map(tog).join('') + '</div>' +
+        '<span>🙂 시민</span><b class="jua">' + Math.max(0, n - k - specials) + '명</b>' +
+        '<span>💬 토론 시간</span><div class="row">' + [60,120,180,300].map(t => '<button class="tog ' + (s.discuss === t ? 'on' : '') + '" data-disc="' + t + '">' + t / 60 + '분</button>').join('') + '</div>' +
+        '<span>⚖️ 최후 변론 + 찬반 투표</span><button class="tog ' + (s.finalJudge ? 'on' : '') + '" data-a="fj">' + (s.finalJudge ? '켜짐' : '꺼짐') + '</button>' +
+        '<span>탈락하면 공개할 것</span><div class="row">' + [['role','직업'],['team','팀만'],['none','비공개']].map(([v, l]) => '<button class="tog ' + (s.reveal === v ? 'on' : '') + '" data-rev="' + v + '">' + l + '</button>').join('') + '</div>' +
+        '</div></div></div></div>';
+    } else if (ph === 'intro') {
+      body = annBlock() + '<div class="row" style="justify-content:center;margin:20px 0"><button class="pri" data-a="night" style="font-size:24px">🌙 첫 번째 밤 시작</button></div>' + '<div class="grid">' + chips() + '</div>';
+    } else if (ph === 'night') {
+      const al = alive(); const done = al.filter(p => G.night.done[p.id]).length;
+      body = '<div class="card center"><div class="moon"></div><h2 class="big">' + G.round + '번째 밤이 되었어요</h2><p class="ann">모두 고개를 숙이고 웨일북만 보세요 🤫</p><p class="jua" style="font-size:32px">행동 완료 ' + done + ' / ' + al.length + '</p>' +
+        '<button class="pri" data-a="morning" style="font-size:24px">☀️ 아침 밝히기</button></div><div class="grid" style="margin-top:16px">' + chips() + '</div>';
+    } else if (ph === 'morning') {
+      body = '<div class="sun"></div>' + annBlock() + '<div class="row" style="justify-content:center;margin:20px 0"><button class="pri" data-a="discuss" style="font-size:24px">💬 토론 시작</button><button data-a="vote">🗳️ 바로 투표</button></div><div class="grid">' + chips() + '</div>';
+    } else if (ph === 'discuss') {
+      body = '<div class="card center"><h2 class="big">💬 토론 시간</h2><p class="ann">누가 마피아일까요? 이유를 들어 이야기해요.</p>' + bigTimer() + '<div class="row" style="justify-content:center"><button data-a="plus">+1분</button><button class="pri" data-a="vote" style="font-size:24px">🗳️ 투표 시작</button></div></div><div class="grid" style="margin-top:16px">' + chips() + '</div>';
+    } else if (ph === 'vote') {
+      const v = Object.keys(G.vote).length;
+      body = '<div class="card center"><h2 class="big">🗳️ 투표 중</h2><p class="ann">웨일북에서 마피아라고 생각하는 친구를 고르세요.</p><p class="huge jua">' + v + ' / ' + alive().length + '</p><button class="pri" data-a="closeVote">투표 마감</button></div><div class="grid" style="margin-top:16px">' + chips() + '</div>';
+    } else if (ph === 'voteResult' || ph === 'judgeResult') {
+      const t = G.tally; let bars = '';
+      if (ph === 'voteResult') { const mx = Math.max(1, ...t.rows.map(r => r.c), t.skip); bars = t.rows.concat(t.skip ? [{name:'기권', c:t.skip}] : []).map(r => '<div class="bar" style="margin:6px 0"><i style="width:' + (r.c / mx * 100) + '%"></i><span><b>' + esc(r.name) + '</b><b>' + r.c + '표</b></span></div>').join(''); }
+      else { const mx = Math.max(1, t.yes, t.no); bars = [['찬성 (탈락)', t.yes, 'var(--red)'], ['반대 (살리기)', t.no, 'var(--green)']].map(([l, c, col]) => '<div class="bar" style="margin:6px 0"><i style="width:' + (c / mx * 100) + '%;background:' + col + '"></i><span><b>' + l + '</b><b>' + c + '표</b></span></div>').join(''); }
+      const btn = ph === 'voteResult' && G.after === 'defense' ? '<button class="pri" data-a="defense" style="font-size:24px">🎤 최후 변론</button>' : '<button class="pri" data-a="after" style="font-size:24px">🌙 다음으로</button>';
+      body = annBlock() + '<div class="card" style="margin-top:16px">' + bars + '<p class="muted" style="font-size:14px">정치인의 표는 2표로 계산돼요.</p></div><div class="row" style="justify-content:center;margin:20px 0">' + btn + '</div><div class="grid">' + chips() + '</div>';
+    } else if (ph === 'defense') {
+      body = '<div class="card center"><h2 class="big">🎤 ' + esc(P(G.accused).name) + '의 최후 변론</h2><p class="ann">모두 조용히 들어 주세요.</p>' + bigTimer() + '<button class="pri" data-a="judge" style="font-size:24px">⚖️ 찬반 투표</button></div>';
+    } else if (ph === 'judge') {
+      const v = Object.keys(G.judge).length, tot = alive().length - 1;
+      body = '<div class="card center"><h2 class="big">⚖️ ' + j(esc(P(G.accused).name), '을', '를') + ' 탈락시킬까요?</h2><p class="huge jua">' + v + ' / ' + tot + '</p><button class="pri" data-a="closeJudge">투표 마감</button></div>';
+    } else if (ph === 'end') {
+      const w = G.winner;
+      body = '<div class="card center" style="background:' + (w === 'mafia' ? 'var(--red)' : 'var(--blue)') + ';color:#fff"><p class="huge">' + (w === 'mafia' ? '🦹' : '🎉') + '</p><h2 class="huge">' + teamName(w) + ' 승리!</h2></div>' + (G.ann ? '<div style="margin-top:16px">' + annBlock() + '</div>' : '') + '<h3 style="font-size:24px;margin:18px 0 10px">모두의 직업</h3><div class="grid">' + chips() + '</div><div class="row" style="justify-content:center;margin:20px 0"><button class="pri" data-a="lobby" style="font-size:22px">🔁 같은 친구들과 다시 하기</button></div>';
+    }
+    app.innerHTML = '<div class="wrap">' + top + body + modPanel() + (ph !== 'lobby' && ph !== 'end' ? '<p class="center" style="margin-top:24px"><button class="ghost" data-a="abort" style="font-size:14px;min-height:36px">게임 중단하고 대기실로</button></p>' : '') + '</div>';
+    if (ph === 'lobby') { const q = document.getElementById('qr'); if (window.QRCode) { try { new QRCode(q, {text:joinURL(), width:320, height:320, correctLevel:QRCode.CorrectLevel.M}); } catch(e){} } else q.textContent = 'QR 라이브러리를 불러오지 못했어요. 위 코드를 입력하게 하세요.'; }
+  }
+  app.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const s = G.settings, a = b.dataset.a;
+    if (b.dataset.kick) return kick(b.dataset.kick);
+    if (b.dataset.role) { s[b.dataset.role] = !s[b.dataset.role]; return update(); }
+    if (b.dataset.disc) { s.discuss = +b.dataset.disc; return update(); }
+    if (b.dataset.rev) { s.reveal = b.dataset.rev; return update(); }
+    const act = {
+      start:startGame, night:goNight, discuss:goDiscuss, vote:goVote, closeVote, defense:goDefense, judge:goJudge, closeJudge, after:afterResult, lobby:backToLobby,
+      morning(){ const al = alive(); const d = al.filter(p => G.night.done[p.id]).length; if (d < al.length && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = '아직 ' + (al.length - d) + '명 남았어요. 그래도 아침으로?'; return; } resolveNight(); },
+      abort(){ if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말 중단할까요? 한 번 더 누르세요'; return; } backToLobby(); },
+      tts(){ s.tts = !s.tts; update(); }, mod(){ showMod = !showMod; render(); },
+      'm-'(){ s.mafia = Math.max(1, mafiaCount() - 1); update(); }, 'm+'(){ s.mafia = mafiaCount() + 1; update(); },
+      fj(){ s.finalJudge = !s.finalJudge; update(); }, plus(){ G.timerEnd = Math.max(Date.now(), G.timerEnd || 0) + 60000; G.timerSpoken = false; update(); }
+    }[a];
+    if (act) act();
+  });
+  const _speak = speak; speak = t => { if (G.settings.tts) _speak(t); };
+  setInterval(() => {
+    if (!G.timerEnd) return;
+    const left = G.timerEnd - Date.now();
+    document.querySelectorAll('[data-timer]').forEach(el => { el.textContent = fmt(left); el.style.color = left < 10000 ? 'var(--red)' : ''; });
+    if (left <= 0 && !G.timerSpoken) { G.timerSpoken = true; speak('시간이 끝났어요.'); }
+  }, 250);
+  // 연결된 학생에게 주기적으로 상태 재전송 (늦게 붙은 기기 대비)
+  setInterval(broadcast, 5000);
+  save(); render();
+  history.replaceState(null, '', location.pathname + '?host=' + G.code + (MOCK ? '&mock=1' : ''));
+}
+
+/* ================= 학생 ================= */
+function Client(code){
+  code = code.toUpperCase();
+  const key = 'km-me-' + code;
+  let lastSig = '', me = LS.get(key), V = null, status = 'connecting', sel = null, selKey = '', showRole = false, rejected = '', endAt = null;
+  const net = clientNet(code, {
+    status(s){ status = s; if (s === 'open' && me) net.send({t:'hello', pid:me.pid, name:me.name}); render(); },
+    msg(m){
+      if (m.t === 'state') { const tl = m.v.timerLeft; delete m.v.timerLeft; const sig = JSON.stringify(m.v); const tChanged = (tl != null) !== (endAt != null) || (tl != null && Math.abs(Date.now() + tl - endAt) > 1500); if (tChanged) endAt = tl != null ? Date.now() + tl : null; if (sig === lastSig && !tChanged) return; lastSig = sig; V = m.v; const k = V.phase + V.round; if (k !== selKey) { selKey = k; sel = null; showRole = false; } render(); }
+      else if (m.t === 'reject') { rejected = m.why; LS.del(key); me = null; render(); }
+      else if (m.t === 'kicked') { rejected = '선생님이 대기실에서 내보냈어요. 이름을 다시 입력해 들어올 수 있어요.'; LS.del(key); me = null; V = null; render(); }
+    }
+  });
+  const name = id => { const p = V && V.players.find(x => x.id === id); return p ? p.name : ''; };
+  const playerBtns = (filter, cur) => '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">' + V.players.filter(filter).map(p => '<button class="pick ' + (cur === p.id ? 'sel' : '') + '" data-pick="' + esc(p.id) + '"><span class="n tag">' + p.num + '</span> ' + esc(p.name) + '</button>').join('') + '</div>';
+
+  function roleCard(){
+    const r = ROLES[V.me.role]; if (!r) return '';
+    const mates = V.mates && V.mates.length ? '<p class="jua" style="font-size:20px;margin-top:10px">같은 편 마피아: ' + V.mates.map(id => esc(name(id))).join(', ') + '</p>' : (V.me.role === 'mafia' ? '<p class="jua">혼자인 마피아예요!</p>' : '');
+    const log = V.policeLog && V.policeLog.length ? '<div style="margin-top:10px;text-align:left">' + V.policeLog.map(l => '<div>' + l.round + '일째 밤: ' + esc(l.name) + ' → ' + (l.mafia ? '🦹 마피아!' : '🙂 마피아 아님') + '</div>').join('') + '</div>' : '';
+    return '<div class="rolecard" style="background:' + r.c + '"><div class="e">' + r.e + '</div><h2 class="big" style="margin:6px 0">' + r.name + '</h2><p style="margin:0">' + r.desc + '</p>' + mates + log + '</div>';
+  }
+  function roleToggle(){
+    if (!V || !V.me.role) return '';
+    return '<div style="margin:12px 0"><button class="' + (showRole ? 'ghost' : 'blue') + '" data-a="role" style="width:100%">' + (showRole ? '🙈 역할 숨기기' : '👀 내 역할 보기 (몰래!)') + '</button>' + (showRole ? '<div style="margin-top:10px">' + roleCard() + '</div>' : '') + '</div>';
+  }
+  const timerEl = () => endAt ? '<div class="big timer center" data-timer>' + fmt(endAt - Date.now()) + '</div>' : '';
+  const annEl = () => V.ann ? '<div class="card center"><h2 style="font-size:26px;margin-bottom:6px">' + esc(V.ann.title) + '</h2>' + V.ann.lines.map(l => '<p style="margin:4px 0;font-size:19px">' + esc(l) + '</p>').join('') + '</div>' : '';
+
+  function phaseBody(){
+    const ph = V.phase, alive = V.me.alive;
+    if (ph === 'lobby') return '<div class="card center"><p class="huge">✅</p><h2 class="big">입장 완료!</h2><p>' + V.me.num + '번 <b>' + esc(V.me.name) + '</b></p><p class="muted">선생님이 시작할 때까지 기다려요.</p></div><p class="muted" style="margin-top:14px">함께하는 친구 ' + V.players.length + '명</p><div class="grid">' + V.players.map(p => '<div class="chip"><span class="n">' + p.num + '</span>' + esc(p.name) + '</div>').join('') + '</div>';
+    if (!alive && ph !== 'end') return '<div class="card center"><p class="huge">👻</p><h2 class="big">탈락했어요</h2><p>이제부터는 조용히 지켜봐요. 친구들에게 비밀을 말하면 안 돼요! 🤫</p></div>' + (V.ann ? '<div style="margin-top:12px">' + annEl() + '</div>' : '');
+    if (ph === 'intro') return '<div class="card center"><h2 class="big">🎭 역할이 정해졌어요!</h2><p>아래 버튼을 눌러 몰래 확인하세요.</p></div>';
+    if (ph === 'night') {
+      const k = V.kind, cur = sel ?? V.myAct;
+      const H = {
+        kill:['🦹 누구를 탈락시킬까요?', '마피아 친구들과 같은 사람을 고르면 좋아요. 아침 전까지 바꿀 수 있어요.'],
+        check:['👮 누구를 조사할까요?', '고르면 바로 결과가 나와요.'],
+        heal:['🩺 누구를 지켜 줄까요?', '나 자신도 고를 수 있어요.'],
+        scoop:['📰 누구를 취재할까요?', '딱 한 번만 쓸 수 있어요. 아껴 두려면 [이번엔 쉬기]를 누르세요.'],
+        memo:['🌙 의심 가는 친구를 몰래 골라 보세요', '내 생각을 기록하는 비밀 메모예요.']
+      }[k];
+      if (V.done && k !== 'kill') {
+        let res = '';
+        if (k === 'check') { const l = V.policeLog[V.policeLog.length - 1]; res = '<p class="big jua" style="margin:12px 0">' + esc(l.name) + ': ' + (l.mafia ? '🦹 마피아예요!' : '🙂 마피아가 아니에요') + '</p>'; }
+        if (k === 'scoop') res = '<p>' + (V.myAct === 'pass' ? '이번 밤은 쉬기로 했어요.' : esc(name(V.myAct)) + ' 취재 완료! 아침에 공개돼요.') + '</p>';
+        return '<div class="card center"><p class="huge">🌙</p><h2 class="big">완료!</h2>' + res + '<p class="muted">고개를 숙이고 아침을 기다려요.</p></div>';
+      }
+      const filter = {kill:p => p.alive && !(V.mates || []).includes(p.id) && p.id !== V.me.id, check:p => p.alive && p.id !== V.me.id, heal:p => p.alive, scoop:p => p.alive && p.id !== V.me.id, memo:p => p.alive && p.id !== V.me.id}[k];
+      const mp = k === 'kill' && V.matePicks && V.matePicks.length ? '<div class="card" style="margin:10px 0">' + V.matePicks.map(m => '<div>' + esc(m.name) + ' → ' + (m.target ? '<b>' + esc(name(m.target)) + '</b>' : '고르는 중…') + '</div>').join('') + '</div>' : '';
+      return '<h2 style="font-size:26px">' + H[0] + '</h2><p class="muted">' + H[1] + '</p>' + mp + playerBtns(filter, cur) +
+        '<div class="row" style="margin-top:14px">' + (k === 'scoop' ? '<button data-a="pass">이번엔 쉬기</button>' : '') + '<button class="pri" data-a="night" style="flex:1" ' + (cur ? '' : 'disabled') + '>' + (k === 'kill' && V.done ? '선택 바꾸기' : '확인') + '</button></div>' + (k === 'kill' && V.done ? '<p class="muted">선택했어요: ' + esc(name(V.myAct)) + '</p>' : '');
+    }
+    if (ph === 'morning' || ph === 'intro') return annEl();
+    if (ph === 'discuss') return '<div class="card center"><h2 class="big">💬 토론 시간</h2>' + timerEl() + '<p>누가 마피아일까요? 친구들과 이야기해요.</p></div>' + (V.ann ? '<div style="margin-top:12px">' + annEl() + '</div>' : '');
+    if (ph === 'vote') {
+      if (V.myVote) return '<div class="card center"><p class="huge">🗳️</p><h2 class="big">투표 완료</h2><p>' + (V.myVote === 'skip' ? '기권했어요' : esc(name(V.myVote)) + '에게 투표했어요') + '</p><p class="muted">' + V.voted + ' / ' + V.voters + '명 투표</p></div>';
+      return '<h2 style="font-size:26px">🗳️ 마피아라고 생각하는 친구는?</h2><p class="muted">한 번 내면 바꿀 수 없어요.</p>' + playerBtns(p => p.alive && p.id !== V.me.id, sel) + '<div class="row" style="margin-top:14px"><button data-a="skip">기권</button><button class="pri" data-a="vote" style="flex:1" ' + (sel ? '' : 'disabled') + '>투표하기</button></div>';
+    }
+    if (ph === 'voteResult' || ph === 'judgeResult') return annEl();
+    if (ph === 'defense') return '<div class="card center"><h2 class="big">🎤 ' + esc(name(V.accused)) + '의 최후 변론</h2>' + timerEl() + (V.accused === V.me.id ? '<p class="jua" style="font-size:22px">지금 내가 말할 차례예요! 왜 마피아가 아닌지 이야기해요.</p>' : '<p>조용히 들어 주세요.</p>') + '</div>';
+    if (ph === 'judge') {
+      if (V.accused === V.me.id) return '<div class="card center"><p class="huge">🙏</p><h2 class="big">친구들이 투표 중이에요</h2></div>';
+      if (V.myJudge !== undefined && V.myJudge !== null) return '<div class="card center"><h2 class="big">투표 완료</h2><p>' + (V.myJudge ? '찬성 (탈락)' : '반대 (살리기)') + '</p></div>';
+      return '<div class="card center"><h2 class="big">⚖️ ' + j(esc(name(V.accused)), '을', '를') + ' 탈락시킬까요?</h2><div class="row" style="margin-top:16px"><button class="red" data-a="yes" style="flex:1;min-height:80px;font-size:24px">👍 찬성</button><button class="blue" data-a="no" style="flex:1;min-height:80px;font-size:24px">👎 반대</button></div></div>';
+    }
+    if (ph === 'end') {
+      const myTeam = ROLES[V.me.role].team, win = myTeam === V.winner;
+      return '<div class="card center" style="background:' + (V.winner === 'mafia' ? 'var(--red)' : 'var(--blue)') + ';color:#fff"><p class="huge">' + (win ? '🏆' : '🤝') + '</p><h2 class="big">' + teamName(V.winner) + ' 승리!</h2><p>' + (win ? '우리 팀이 이겼어요!' : '아쉽지만 잘했어요!') + '</p></div><div class="grid" style="margin-top:14px">' + V.players.map(p => '<div class="chip ' + (p.alive ? '' : 'out') + '"><span class="n">' + p.num + '</span>' + esc(p.name) + ' <span class="tag">' + ROLES[p.pub].e + ' ' + ROLES[p.pub].name + '</span></div>').join('') + '</div><p class="muted center">선생님이 다시 시작하면 자동으로 이어져요.</p>';
+    }
+    return '';
+  }
+  function render(){
+    document.body.classList.toggle('night', !!(V && V.phase === 'night'));
+    const st = {connecting:'선생님 화면에 연결하는 중…', closed:'연결이 끊겼어요. 다시 연결하는 중…', noroom:'방을 찾고 있어요. 선생님 화면이 켜져 있는지 확인하세요.', nolib:'통신 기능을 불러오지 못했어요. 인터넷 연결을 확인하세요.'}[status];
+    let h = '<div class="wrap" style="max-width:560px">';
+    if (status !== 'open' && st) h += '<div class="banner">📡 ' + st + '</div>';
+    if (!me) {
+      h += '<div class="center" style="margin:20px 0"><p class="huge">🌙</p><h1 class="big">우리 반 마피아</h1><p class="muted">방 코드 ' + esc(code) + '</p></div>' + (rejected ? '<div class="banner">' + esc(rejected) + '</div>' : '') +
+        '<form id="jf" class="card"><label class="jua" for="nm" style="font-size:20px">내 이름</label><input id="nm" maxlength="10" autocomplete="off" placeholder="예: 김민준" style="margin:8px 0 14px"><button class="pri" style="width:100%;font-size:22px">입장하기</button></form>';
+    } else if (!V) {
+      h += '<div class="card center" style="margin-top:20px"><p class="huge">⏳</p><h2 class="big">' + esc(me.name) + ', 들어가는 중…</h2></div>';
+    } else {
+      h += '<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="jua" style="font-size:20px">' + V.me.num + '번 ' + esc(V.me.name) + '</span><span class="tag">' + (V.round ? V.round + '일째' : (V.phase === 'lobby' ? '대기실' : '준비')) + '</span></div>' + roleToggle() + phaseBody();
+    }
+    app.innerHTML = h + '</div>';
+    const f = document.getElementById('jf');
+    if (f) f.addEventListener('submit', e => { e.preventDefault(); const n = document.getElementById('nm').value.trim(); if (!n) return; rejected = ''; me = {pid:uid(), name:n}; LS.set(key, me); net.send({t:'hello', pid:me.pid, name:me.name}); render(); });
+  }
+  app.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !V) return;
+    if (b.dataset.pick) { sel = b.dataset.pick; return render(); }
+    const a = b.dataset.a;
+    if (a === 'role') { showRole = !showRole; return render(); }
+    if (a === 'night' && (sel ?? V.myAct)) { net.send({t:'night', target:sel ?? V.myAct}); sel = null; }
+    if (a === 'pass') net.send({t:'night', target:'pass'});
+    if (a === 'vote' && sel) net.send({t:'vote', target:sel});
+    if (a === 'skip') net.send({t:'vote', target:'skip'});
+    if (a === 'yes' || a === 'no') net.send({t:'judge', yes:a === 'yes'});
+  });
+  setInterval(() => { if (!endAt) return; document.querySelectorAll('[data-timer]').forEach(el => el.textContent = fmt(endAt - Date.now())); }, 250);
+  render();
+}
+
+/* ================= 첫 화면 ================= */
+function Landing(){
+  const saved = LS.get('km-host');
+  app.innerHTML = '<div class="wrap" style="max-width:640px"><div class="center" style="margin:30px 0 20px"><div class="moon"></div><h1 class="big">우리 반 마피아 게임</h1><p class="muted">선생님 화면에 QR을 띄우고, 학생들은 웨일북으로 들어와요.</p></div>' +
+    '<div class="card"><h2 style="font-size:24px">👩‍🏫 선생님</h2><p class="muted">TV·전자칠판에 연결된 컴퓨터에서 방을 만드세요.</p><div class="row"><a class="btnlink" href="host/index.html' + (MOCK ? '?mock=1' : '') + '" style="flex:1"><button class="pri" style="width:100%">🎬 선생님 화면 열기</button></a></div><p class="muted" style="font-size:14px;margin:10px 0 4px">컴퓨터가 느리거나 화면이 안 뜨면 간단한 화면으로 하세요.</p><div class="row"><button data-a="new" style="flex:1">간단한 화면으로 방 만들기</button>' + (saved && saved.players && saved.players.length ? '<button data-a="resume">이전 방 이어하기 (' + esc(saved.code) + ')</button>' : '') + '</div></div>' +
+    '<form id="cf" class="card" style="margin-top:16px"><h2 style="font-size:24px">🧒 학생</h2><p class="muted">QR을 못 찍으면 방 코드를 입력하세요.</p><div class="row"><input id="cc" maxlength="5" placeholder="방 코드 5자리" style="flex:1;text-transform:uppercase;letter-spacing:3px"><button class="blue">입장</button></div></form>' +
+    '<details class="card" style="margin-top:16px"><summary class="jua" style="font-size:20px;cursor:pointer">📖 게임 규칙</summary><p>마을에 마피아가 숨어 있어요. <b>밤</b>에는 마피아가 한 명을 탈락시키고, 경찰은 조사하고, 의사는 지켜요. <b>낮</b>에는 모두 토론한 뒤 투표로 마피아라고 생각하는 친구를 골라요.</p><p>마피아를 모두 찾으면 <b>시민 팀 승리</b>, 마피아 수가 나머지와 같아지면 <b>마피아 팀 승리</b>!</p><ul>' + Object.values(ROLES).map(r => '<li>' + r.e + ' <b>' + r.name + '</b>: ' + r.desc + '</li>').join('') + '</ul></details></div>';
+  app.addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    if (b.dataset.a === 'new') { LS.del('km-host'); Host(null); }
+    if (b.dataset.a === 'resume') { const g = LS.get('km-host'); g.players.forEach(p => p.connected = false); Host(g); }
+  }, {once:false});
+  document.getElementById('cf').addEventListener('submit', e => { e.preventDefault(); const c = document.getElementById('cc').value.trim().toUpperCase(); if (c.length === 5) location.href = location.pathname + '?join=' + c + (MOCK ? '&mock=1' : ''); });
+}
+
+if (params.get('join')) Client(params.get('join'));
+else if (params.get('host') && LS.get('km-host') && LS.get('km-host').code === params.get('host')) { const g = LS.get('km-host'); g.players.forEach(p => p.connected = false); Host(g); }
+else Landing();
+}
+</script>
+</body>
+</html>
