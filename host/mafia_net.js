@@ -120,6 +120,7 @@
     },
     speak(t, interrupt){ speakNow(t, !!interrupt); },
     joinURL(code){
+      return new URL('../check.html', location.href).href; // 임시: 웨일북 연결 점검용 QR (다 쓰면 이 줄 지우기)
       const u = new URL('../index.html', location.href);
       u.search = '?join=' + code + (MOCK ? '&mock=1' : '');
       return u.href;
